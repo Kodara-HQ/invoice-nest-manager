@@ -3,12 +3,16 @@ import { useQueryClient } from "@tanstack/react-query";
 import { FileText, LogOut, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { BUSINESS_NAME } from "@/lib/invoice";
+import { isOwnerEmail } from "@/lib/owner";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
   beforeLoad: async () => {
     const { data } = await supabase.auth.getUser();
-    if (!data.user) throw redirect({ to: "/auth" });
+    if (!data.user || !isOwnerEmail(data.user.email)) {
+      if (data.user) await supabase.auth.signOut();
+      throw redirect({ to: "/auth" });
+    }
     return { user: data.user };
   },
   component: Layout,
