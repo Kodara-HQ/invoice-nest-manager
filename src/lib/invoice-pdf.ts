@@ -1,5 +1,5 @@
 import { jsPDF } from "jspdf";
-import { BUSINESS_NAME, formatMoney, invoiceTotal, lineTotal, type LineItem } from "./invoice";
+import { BUSINESS_NAME, formatMoneyPdf, invoiceTotal, lineTotal, type LineItem } from "./invoice";
 
 export type PdfInvoice = {
   number: string;
@@ -67,8 +67,8 @@ export function buildInvoicePdf(inv: PdfInvoice): Blob {
     if (y + lines.length * 13 > 760) { doc.addPage(); y = 60; }
     doc.text(lines, M + 8, y);
     doc.text(String(it.quantity), cQty, y, { align: "right" });
-    doc.text(formatMoney(Number(it.price)), cPrice, y, { align: "right" });
-    doc.text(formatMoney(lineTotal(it)), cAmt, y, { align: "right" });
+    doc.text(formatMoneyPdf(Number(it.price)), cPrice, y, { align: "right" });
+    doc.text(formatMoneyPdf(lineTotal(it)), cAmt, y, { align: "right" });
     y += lines.length * 13 + 10;
     doc.setDrawColor(230, 226, 218);
     doc.line(M, y - 6, W - M, y - 6);
@@ -77,7 +77,7 @@ export function buildInvoicePdf(inv: PdfInvoice): Blob {
   doc.setFont("helvetica", "bold");
   doc.setFontSize(13);
   doc.text("Total", cPrice, y, { align: "right" });
-  doc.text(formatMoney(invoiceTotal(inv.items)), cAmt, y, { align: "right" });
+  doc.text(formatMoneyPdf(invoiceTotal(inv.items)), cAmt, y, { align: "right" });
   doc.setFont("helvetica", "normal");
   if (inv.notes) {
     y += 40;

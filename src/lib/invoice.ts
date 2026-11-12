@@ -1,5 +1,5 @@
 export const BUSINESS_NAME = "Zentrix Technologies";
-export const CURRENCY = "USD";
+export const CURRENCY = "GHS";
 
 export type LineItem = { description: string; quantity: number; price: number };
 
@@ -12,7 +12,12 @@ export function invoiceTotal(items: LineItem[]): number {
 }
 
 export function formatMoney(n: number): string {
-  return new Intl.NumberFormat("en-US", { style: "currency", currency: CURRENCY }).format(n);
+  return new Intl.NumberFormat("en-GH", { style: "currency", currency: CURRENCY }).format(n);
+}
+
+/** Built-in PDF fonts cannot draw the cedi sign, so invoices spell the code out. */
+export function formatMoneyPdf(n: number): string {
+  return formatMoney(n).replaceAll("GH₵", "GHS ");
 }
 
 /** Next number like INV-0001 based on existing numbers. */

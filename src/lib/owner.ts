@@ -13,3 +13,6 @@ export function isOwnerEmail(email: string | null | undefined): boolean {
 }
 
 export const OWNER_ONLY_MESSAGE = "This app is private. Only the owner can sign in.";
+
+/** Supabase only accepts this address. Localhost is not on the project's redirect list. */
+export const PASSWORD_RESET_REDIRECT = "https://invoice-nest-manager.lovable.app/";
