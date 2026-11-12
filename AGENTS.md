@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Invoice money math lives only in `src/lib/invoice.ts` (tested); PDF and UI both call it so totals never diverge.
+- Invoice line items are stored as a JSON column on `invoices`, so an invoice saves in one write.
+- App data is read/written from the browser client under per-user row security; no server functions needed yet.
