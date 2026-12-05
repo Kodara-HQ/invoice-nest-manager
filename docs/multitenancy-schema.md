@@ -3,6 +3,8 @@
 The database is managed by Lovable (see `AGENTS.md`), so this change is not a
 migration file in the repo. Paste the prompt below into the Lovable editor. The
 app code on this branch expects exactly this schema.
+The same SQL is in `docs/multitenancy-schema.sql`, which `docs/local-development.md` uses to run the app
+on your own computer.
 
 ---
 
