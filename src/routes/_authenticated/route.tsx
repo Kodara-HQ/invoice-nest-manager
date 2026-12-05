@@ -52,7 +52,9 @@ function Layout() {
         <div className="mx-auto flex max-w-6xl items-center gap-2 px-6 py-3">
           <DropdownMenu>
             <DropdownMenuTrigger className="mr-6 flex items-center gap-2 rounded-md px-2 py-1 font-display text-lg font-bold hover:bg-sidebar-accent">
-              <Building2 className="h-4 w-4 opacity-75" />
+              {company.companies.logo
+                ? <img src={company.companies.logo} alt="" className="h-7 max-w-16 rounded bg-white object-contain p-0.5" />
+                : <Building2 className="h-4 w-4 opacity-75" />}
               {company.companies.name}
               <ChevronDown className="h-4 w-4 opacity-60" />
             </DropdownMenuTrigger>

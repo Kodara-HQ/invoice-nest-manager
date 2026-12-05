@@ -1,8 +1,11 @@
 import { jsPDF } from "jspdf";
 import { formatMoneyPdf, invoiceTotal, lineTotal, type LineItem } from "./invoice";
+import { fitInside } from "./logo";
 
 export type PdfInvoice = {
   companyName: string;
+  /** Image data URL, drawn on a white tile at the top left. */
+  companyLogo?: string | null | undefined;
   number: string;
   issue_date: string;
   due_date: string | null;
@@ -17,14 +20,33 @@ export function buildInvoicePdf(inv: PdfInvoice): Blob {
   const M = 48;
   doc.setFillColor(30, 41, 66);
   doc.rect(0, 0, W, 110, "F");
+  let nameX = M;
+  if (inv.companyLogo) {
+    try {
+      const props = doc.getImageProperties(inv.companyLogo);
+      const pad = 8;
+      const { w, h } = fitInside(props.width, props.height, 140, 66 - 2 * pad);
+      doc.setFillColor(255, 255, 255);
+      doc.roundedRect(M, 22, w + 2 * pad, 66, 6, 6, "F");
+      doc.addImage(inv.companyLogo, props.fileType, M + pad, 22 + (66 - h) / 2, w, h);
+      nameX = M + w + 2 * pad + 16;
+    } catch {
+      // An unreadable logo should not stop the invoice; print the name alone.
+    }
+  }
   doc.setTextColor(255, 255, 255);
   doc.setFont("times", "bold");
-  doc.setFontSize(24);
-  doc.text(inv.companyName, M, 60);
+  // Long names shrink to fit beside the invoice number; very long ones then wrap to a second line.
+  const nameWidth = W - M - 130 - nameX;
+  let size = 24;
+  doc.setFontSize(size);
+  while (size > 14 && doc.getTextWidth(inv.companyName) > nameWidth) doc.setFontSize(--size);
+  const nameLines = (doc.splitTextToSize(inv.companyName, nameWidth) as string[]).slice(0, 2);
+  doc.text(nameLines, nameX, nameLines.length > 1 ? 50 : 60);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(10);
   doc.setTextColor(240, 180, 70);
-  doc.text("INVOICE", M, 82);
+  doc.text("INVOICE", nameX, 82);
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(12);
   doc.text(inv.number, W - M, 60, { align: "right" });

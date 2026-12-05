@@ -16,6 +16,8 @@ written, then regenerate the Supabase types. Do not change any app code.
 CREATE TABLE public.companies (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   name text NOT NULL CHECK (length(btrim(name)) > 0),
+  -- Logo as a small image data URL (the app shrinks it before saving), printed on invoice PDFs.
+  logo text CHECK (logo IS NULL OR (logo LIKE 'data:image/%' AND length(logo) <= 500000)),
   created_by uuid NOT NULL DEFAULT auth.uid(),
   created_at timestamptz NOT NULL DEFAULT now()
 );

@@ -1,10 +1,11 @@
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { LogOut, Mail, Trash2, UserMinus } from "lucide-react";
+import { ImageUp, LogOut, Mail, Trash2, UserMinus } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { companyInvitesQuery, membersQuery, normalizeEmail, type Role } from "@/lib/company";
+import { fileToLogoDataUrl } from "@/lib/logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -53,6 +54,16 @@ function CompanyPage() {
       if (error) throw error;
     },
     onSuccess: async () => { await reloadCompanies(); toast.success("Company renamed"); },
+    onError: fail,
+  });
+
+  const setLogo = useMutation({
+    mutationFn: async (file: File | null) => {
+      const logo = file ? await fileToLogoDataUrl(file) : null;
+      const { error } = await supabase.from("companies").update({ logo }).eq("id", companyId);
+      if (error) throw error;
+    },
+    onSuccess: async (_, file) => { await reloadCompanies(); toast.success(file ? "Logo saved" : "Logo removed"); },
     onError: fail,
   });
 
@@ -133,6 +144,29 @@ function CompanyPage() {
           {isOwner && <Button type="submit" disabled={rename.isPending || !name.trim() || name.trim() === company.companies.name}>Save</Button>}
         </form>
         <p className="mt-2 text-xs text-muted-foreground">Shown in the header and at the top of every invoice PDF.</p>
+        <div className="mt-6 flex items-center gap-4">
+          <div className="flex h-20 w-36 items-center justify-center rounded-md border bg-white p-2">
+            {company.companies.logo
+              ? <img src={company.companies.logo} alt={`${company.companies.name} logo`} className="max-h-full max-w-full object-contain" />
+              : <span className="text-xs text-muted-foreground">No logo</span>}
+          </div>
+          {isOwner && (
+            <div className="flex flex-wrap gap-2">
+              <Button asChild variant="outline" disabled={setLogo.isPending}>
+                <label className="cursor-pointer">
+                  <ImageUp />{company.companies.logo ? "Change logo" : "Upload logo"}
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                    className="sr-only"
+                    onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) setLogo.mutate(f); }}
+                  />
+                </label>
+              </Button>
+              {company.companies.logo && <Button variant="ghost" disabled={setLogo.isPending} onClick={() => setLogo.mutate(null)}>Remove</Button>}
+            </div>
+          )}
+        </div>
       </section>
 
       <section className="mt-6 rounded-lg border bg-card p-6">
