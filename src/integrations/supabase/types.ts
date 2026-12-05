@@ -24,6 +24,7 @@ export type Database = {
           phone: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           created_at?: string
@@ -51,18 +52,19 @@ export type Database = {
           due_date: string | null
           id: string
           issue_date: string
-          items: Json
+          items: NonNullable<Json>
           notes: string | null
           number: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string
           due_date?: string | null
           id?: string
           issue_date?: string
-          items?: Json
+          items?: NonNullable<Json>
           notes?: string | null
           number: string
           user_id?: string
@@ -73,7 +75,7 @@ export type Database = {
           due_date?: string | null
           id?: string
           issue_date?: string
-          items?: Json
+          items?: NonNullable<Json>
           notes?: string | null
           number?: string
           user_id?: string
