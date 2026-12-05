@@ -64,6 +64,7 @@ export type Database = {
           logo: string | null
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string
@@ -89,6 +90,7 @@ export type Database = {
           invited_by: string
           role: string
         }
+        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -123,6 +125,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
