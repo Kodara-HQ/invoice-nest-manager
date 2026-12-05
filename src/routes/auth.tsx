@@ -71,7 +71,7 @@ function AuthPage() {
   async function resetPassword() {
     setBusy(true);
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(ownerEmail(), {
+      const { error } = await supabase.auth.resetPasswordForEmail(isOwnerEmail(email) ? email.trim() : ownerEmail(), {
         redirectTo: PASSWORD_RESET_REDIRECT,
       });
       if (error) throw error;
@@ -116,7 +116,7 @@ function AuthPage() {
       <div className="w-full max-w-sm rounded-xl border bg-card p-8 shadow-sm">
         <div className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">{BUSINESS_NAME}</div>
         <h1 className="mt-2 text-3xl font-bold">Welcome back</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Owner access only.</p>
+        <p className="mt-2 text-sm text-muted-foreground">Approved accounts only.</p>
         {recovery ? (
           <form onSubmit={saveNewPassword} className="mt-6 space-y-4">
             <div className="space-y-1.5"><Label htmlFor="pw">New password</Label><Input id="pw" type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" /></div>
