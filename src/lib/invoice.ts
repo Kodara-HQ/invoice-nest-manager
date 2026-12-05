@@ -1,4 +1,3 @@
-export const BUSINESS_NAME = "Zentrix Technologies";
 export const CURRENCY = "GHS";
 
 export type LineItem = { description: string; quantity: number; price: number };

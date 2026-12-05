@@ -12,8 +12,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/_authenticated/clients")({
-  head: () => ({ meta: [{ title: "Clients — Zentrix Invoices" }, { name: "description", content: "Manage your clients." }] }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(clientsQuery),
+  head: () => ({ meta: [{ title: "Clients — Invoice Nest" }, { name: "description", content: "Manage your clients." }] }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(clientsQuery(context.company.company_id)),
   component: ClientsPage,
 });
 
@@ -21,22 +21,23 @@ type Draft = Omit<Client, "id"> & { id?: string };
 const empty: Draft = { name: "", email: "", phone: "", address: "" };
 
 function ClientsPage() {
-  const { data: clients } = useSuspenseQuery(clientsQuery);
+  const companyId = Route.useRouteContext().company.company_id;
+  const { data: clients } = useSuspenseQuery(clientsQuery(companyId));
   const qc = useQueryClient();
   const [draft, setDraft] = useState<Draft | null>(null);
 
   const save = useMutation({
     mutationFn: async (d: Draft) => {
       const row = { name: d.name, email: d.email || null, phone: d.phone || null, address: d.address || null };
-      const { error } = d.id ? await supabase.from("clients").update(row).eq("id", d.id) : await supabase.from("clients").insert(row);
+      const { error } = d.id ? await supabase.from("clients").update(row).eq("id", d.id) : await supabase.from("clients").insert({ ...row, company_id: companyId });
       if (error) throw error;
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["clients"] }); setDraft(null); toast.success("Client saved"); },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["clients", companyId] }); qc.invalidateQueries({ queryKey: ["invoices", companyId] }); setDraft(null); toast.success("Client saved"); },
     onError: (e) => toast.error(e.message),
   });
   const remove = useMutation({
     mutationFn: async (id: string) => { const { error } = await supabase.from("clients").delete().eq("id", id); if (error) throw error; },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["clients"] }),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["clients", companyId] }); qc.invalidateQueries({ queryKey: ["invoices", companyId] }); },
     onError: (e) => toast.error(e.message),
   });
 
