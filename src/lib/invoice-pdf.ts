@@ -92,9 +92,11 @@ export function buildInvoicePdf(inv: PdfInvoice): Blob {
     doc.text(String(it.quantity), cQty, y, { align: "right" });
     doc.text(formatMoneyPdf(Number(it.price)), cPrice, y, { align: "right" });
     doc.text(formatMoneyPdf(lineTotal(it)), cAmt, y, { align: "right" });
-    y += lines.length * 13 + 10;
+    // Divider sits just under this row's last line, clear of the next row's text.
+    const divider = y + (lines.length - 1) * 13 + 7;
     doc.setDrawColor(230, 226, 218);
-    doc.line(M, y - 6, W - M, y - 6);
+    doc.line(M, divider, W - M, divider);
+    y = divider + 16;
   }
   y += 16;
   doc.setFont("helvetica", "bold");
