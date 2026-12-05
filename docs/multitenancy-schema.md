@@ -20,6 +20,8 @@ CREATE TABLE public.companies (
   name text NOT NULL CHECK (length(btrim(name)) > 0),
   -- Logo as a small image data URL (the app shrinks it before saving), printed on invoice PDFs.
   logo text CHECK (logo IS NULL OR (logo LIKE 'data:image/%' AND length(logo) <= 500000)),
+  -- Contact details printed under FROM on invoices: phone, email, address, one per line.
+  details text CHECK (details IS NULL OR length(details) <= 1000),
   created_by uuid NOT NULL DEFAULT auth.uid(),
   created_at timestamptz NOT NULL DEFAULT now()
 );

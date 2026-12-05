@@ -9,6 +9,7 @@ import { fileToLogoDataUrl } from "@/lib/logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export const Route = createFileRoute("/_authenticated/company")({
@@ -33,6 +34,7 @@ function CompanyPage() {
   const router = useRouter();
   const navigate = useNavigate();
   const [name, setName] = useState(company.companies.name);
+  const [details, setDetails] = useState(company.companies.details ?? "");
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<Role>("member");
 
@@ -50,10 +52,10 @@ function CompanyPage() {
 
   const rename = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from("companies").update({ name: name.trim() }).eq("id", companyId);
+      const { error } = await supabase.from("companies").update({ name: name.trim(), details: details.trim() || null }).eq("id", companyId);
       if (error) throw error;
     },
-    onSuccess: async () => { await reloadCompanies(); toast.success("Company renamed"); },
+    onSuccess: async () => { await reloadCompanies(); toast.success("Company details saved"); },
     onError: fail,
   });
 
@@ -136,14 +138,21 @@ function CompanyPage() {
 
       <section className="mt-8 rounded-lg border bg-card p-6">
         <h2 className="text-lg font-semibold">Details</h2>
-        <form className="mt-4 flex items-end gap-3" onSubmit={(e) => { e.preventDefault(); rename.mutate(); }}>
-          <div className="flex-1 space-y-1.5">
+        <form className="mt-4 space-y-4" onSubmit={(e) => { e.preventDefault(); rename.mutate(); }}>
+          <div className="space-y-1.5">
             <Label htmlFor="company-name">Company name</Label>
             <Input id="company-name" required value={name} disabled={!isOwner} onChange={(e) => setName(e.target.value)} />
+            <p className="text-xs text-muted-foreground">Shown in the header and at the top of every invoice PDF.</p>
           </div>
-          {isOwner && <Button type="submit" disabled={rename.isPending || !name.trim() || name.trim() === company.companies.name}>Save</Button>}
+          <div className="space-y-1.5">
+            <Label htmlFor="company-details">Contact details</Label>
+            <Textarea id="company-details" rows={3} maxLength={1000} disabled={!isOwner} placeholder={"Tel: +233 ...\nEmail, address, Mobile Money number"} value={details} onChange={(e) => setDetails(e.target.value)} />
+            <p className="text-xs text-muted-foreground">Printed under FROM on every invoice, one item per line.</p>
+          </div>
+          {isOwner && (
+            <Button type="submit" disabled={rename.isPending || !name.trim() || (name.trim() === company.companies.name && details.trim() === (company.companies.details ?? ""))}>Save details</Button>
+          )}
         </form>
-        <p className="mt-2 text-xs text-muted-foreground">Shown in the header and at the top of every invoice PDF.</p>
         <div className="mt-6 flex items-center gap-4">
           <div className="flex h-20 w-36 items-center justify-center rounded-md border bg-white p-2">
             {company.companies.logo

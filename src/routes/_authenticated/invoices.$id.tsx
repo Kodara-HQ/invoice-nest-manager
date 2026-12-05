@@ -76,7 +76,7 @@ function InvoiceEditor() {
   if (!isNew && !existing) return <p>Invoice not found. <Link to="/invoices" className="underline">Back</Link></p>;
 
   const client = clients.find((c) => c.id === form.client_id) ?? null;
-  const download = () => downloadBlob(buildInvoicePdf({ ...form, client, companyName: company.companies.name, companyLogo: company.companies.logo }), `${form.number}.pdf`);
+  const download = () => downloadBlob(buildInvoicePdf({ ...form, client, companyName: company.companies.name, companyLogo: company.companies.logo, companyDetails: company.companies.details }), `${form.number}.pdf`);
 
   return (
     <div>

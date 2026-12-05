@@ -2,7 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
 export type Role = "owner" | "member";
-export type Company = { id: string; name: string; logo?: string | null };
+export type Company = { id: string; name: string; logo?: string | null; details?: string | null };
 export type Membership = { company_id: string; role: Role; companies: Company };
 export type Member = { user_id: string; email: string; role: Role };
 export type Invite = { id: string; email: string; role: Role; company_id: string; companies?: Company | null };
@@ -13,7 +13,7 @@ export const membershipsQuery = (userId: string) =>
     queryFn: async () => {
       const { data, error } = await supabase
         .from("company_members")
-        .select("company_id,role,companies(id,name,logo)")
+        .select("company_id,role,companies(id,name,logo,details)")
         .eq("user_id", userId);
       if (error) throw error;
       return (data as unknown as Membership[])

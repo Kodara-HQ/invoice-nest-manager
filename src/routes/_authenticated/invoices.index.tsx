@@ -42,7 +42,7 @@ function InvoicesPage() {
                   <td className="p-3">{i.due_date ?? "—"}</td>
                   <td className="p-3 text-right font-mono">{formatMoney(invoiceTotal(i.items))}</td>
                   <td className="p-3 text-right">
-                    <Button size="icon" variant="ghost" aria-label={`Download ${i.number}`} onClick={() => downloadBlob(buildInvoicePdf({ ...i, client: i.clients, companyName: company.companies.name, companyLogo: company.companies.logo }), `${i.number}.pdf`)}><Download /></Button>
+                    <Button size="icon" variant="ghost" aria-label={`Download ${i.number}`} onClick={() => downloadBlob(buildInvoicePdf({ ...i, client: i.clients, companyName: company.companies.name, companyLogo: company.companies.logo, companyDetails: company.companies.details }), `${i.number}.pdf`)}><Download /></Button>
                   </td>
                 </tr>
               ))}
