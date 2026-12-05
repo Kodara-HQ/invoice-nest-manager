@@ -32,4 +32,5 @@ use the editor.
 ## Project rules
 - Invoice money math lives only in `src/lib/invoice.ts` (tested); PDF and UI both call it so totals never diverge.
 - Invoice line items are stored as a JSON column on `invoices`, so an invoice saves in one write.
-- App data is read/written from the browser client under per-user row security; no server functions needed yet.
+- App data is read/written from the browser client under per-company row security (`is_company_member`); no server functions needed yet.
+- Multitenant by company: every client and invoice has a `company_id`. Queries filter to the active company (a user can belong to several), and inserts set it. The active company comes from the `_authenticated` route context. Schema: `docs/multitenancy-schema.md`.

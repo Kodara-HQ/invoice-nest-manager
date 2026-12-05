@@ -17,6 +17,7 @@ export type Database = {
       clients: {
         Row: {
           address: string | null
+          company_id: string
           created_at: string
           email: string | null
           id: string
@@ -26,6 +27,7 @@ export type Database = {
         }
         Insert: {
           address?: string | null
+          company_id: string
           created_at?: string
           email?: string | null
           id?: string
@@ -35,6 +37,7 @@ export type Database = {
         }
         Update: {
           address?: string | null
+          company_id?: string
           created_at?: string
           email?: string | null
           id?: string
@@ -42,11 +45,108 @@ export type Database = {
           phone?: string | null
           user_id?: string
         }
+        Relationships: [
+          {
+            foreignKeyName: "clients_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      companies: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          name?: string
+        }
         Relationships: []
+      }
+      company_invites: {
+        Row: {
+          company_id: string
+          created_at: string
+          email: string
+          id: string
+          invited_by: string
+          role: string
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          email: string
+          id?: string
+          invited_by?: string
+          role?: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          email?: string
+          id?: string
+          invited_by?: string
+          role?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_invites_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      company_members: {
+        Row: {
+          company_id: string
+          created_at: string
+          email: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          email: string
+          role?: string
+          user_id: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          email?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_members_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       invoices: {
         Row: {
           client_id: string | null
+          company_id: string
           created_at: string
           due_date: string | null
           id: string
@@ -58,6 +158,7 @@ export type Database = {
         }
         Insert: {
           client_id?: string | null
+          company_id: string
           created_at?: string
           due_date?: string | null
           id?: string
@@ -69,6 +170,7 @@ export type Database = {
         }
         Update: {
           client_id?: string | null
+          company_id?: string
           created_at?: string
           due_date?: string | null
           id?: string
@@ -81,9 +183,16 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "invoices_client_id_fkey"
-            columns: ["client_id"]
+            columns: ["client_id", "company_id"]
             isOneToOne: false
             referencedRelation: "clients"
+            referencedColumns: ["id", "company_id"]
+          },
+          {
+            foreignKeyName: "invoices_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
             referencedColumns: ["id"]
           },
         ]
@@ -93,7 +202,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      accept_invite: { Args: { invite_id: string }; Returns: string }
+      create_company: { Args: { company_name: string }; Returns: string }
+      current_email: { Args: never; Returns: string }
+      is_company_member: { Args: { cid: string }; Returns: boolean }
+      is_company_owner: { Args: { cid: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

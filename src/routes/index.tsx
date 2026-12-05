@@ -1,13 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { FileText, Users, Download } from "lucide-react";
+import { Building2, FileText, Users, Download } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
-import { BUSINESS_NAME } from "@/lib/invoice";
-import { isOwnerEmail, OWNER_ONLY_MESSAGE, ownerEmail, PASSWORD_RESET_REDIRECT } from "@/lib/owner";
+import { APP_NAME } from "@/lib/app";
 
 function authHash() {
   if (typeof window === "undefined") return { expired: false, recovery: false };
@@ -21,10 +20,10 @@ function authHash() {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Zentrix Invoices — Billing for Zentrix Technologies" },
-      { name: "description", content: "Create, manage and download client invoices for Zentrix Technologies." },
-      { property: "og:title", content: "Zentrix Invoices" },
-      { property: "og:description", content: "Create, manage and download client invoices for Zentrix Technologies." },
+      { title: `${APP_NAME} — Invoicing for your company` },
+      { name: "description", content: "Create, manage and download client invoices for your company, together with your team." },
+      { property: "og:title", content: APP_NAME },
+      { property: "og:description", content: "Create, manage and download client invoices for your company, together with your team." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -48,24 +47,12 @@ function Index() {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  async function sendReset() {
-    setBusy(true);
-    const { error } = await supabase.auth.resetPasswordForEmail(ownerEmail(), { redirectTo: PASSWORD_RESET_REDIRECT });
-    setBusy(false);
-    if (error) toast.error(error.message);
-    else toast.success("A new link is on its way. Open the newest email.");
-  }
-
   async function savePassword(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     try {
-      const { data, error } = await supabase.auth.updateUser({ password });
+      const { error } = await supabase.auth.updateUser({ password });
       if (error) throw error;
-      if (!isOwnerEmail(data.user?.email)) {
-        await supabase.auth.signOut();
-        throw new Error(OWNER_ONLY_MESSAGE);
-      }
       setRecovery(false);
       toast.success("Password saved.");
     } catch (err) {
@@ -76,7 +63,7 @@ function Index() {
   return (
     <div className="min-h-screen bg-ink text-primary-foreground">
       <div className="mx-auto flex min-h-screen max-w-5xl flex-col px-6 py-10">
-        <div className="font-mono text-xs uppercase tracking-[0.3em] text-accent">{BUSINESS_NAME}</div>
+        <div className="font-mono text-xs uppercase tracking-[0.3em] text-accent">{APP_NAME}</div>
         <div className="flex flex-1 flex-col justify-center">
           <h1 className="max-w-3xl text-5xl font-bold leading-[1.05] md:text-7xl">
             Invoices, <span className="italic text-accent">sent</span> and settled.
@@ -86,9 +73,9 @@ function Index() {
           </p>
           {expired && (
             <div className="mt-8 max-w-md rounded-xl bg-background p-6 text-foreground">
-              <h2 className="text-lg font-semibold">This reset link has expired</h2>
-              <p className="mt-2 text-sm text-muted-foreground">The link can only be used once, and this one is no longer valid. Request a new email and open that message.</p>
-              <Button className="mt-4" variant="accent" onClick={sendReset} disabled={busy}>Email a new link</Button>
+              <h2 className="text-lg font-semibold">This link has expired</h2>
+              <p className="mt-2 text-sm text-muted-foreground">Email links can only be used once, and this one is no longer valid. Ask for a new one from the sign-in page and open the newest email.</p>
+              <Button asChild className="mt-4" variant="accent"><Link to="/auth">Go to sign in</Link></Button>
             </div>
           )}
           {recovery && (
@@ -101,13 +88,14 @@ function Index() {
           {!expired && !recovery && (
             <div className="mt-10">
               <Button asChild variant="accent" size="lg"><Link to="/invoices">Open invoices</Link></Button>
+              <Button asChild variant="link" size="lg" className="text-primary-foreground"><Link to="/auth">Create an account</Link></Button>
             </div>
           )}
           <div className="mt-16 grid gap-6 sm:grid-cols-3">
             {[
-              [Users, "Client list", "Every client's details in one place."],
-              [FileText, "Itemized invoices", "Totals calculated as you type."],
-              [Download, "PDF download", "Branded, ready to email."],
+              [Building2, "Your company, your team", "Invite teammates; each company's data stays its own."],
+              [Users, "Clients and itemized invoices", "Totals calculated as you type."],
+              [Download, "PDF download", "With your company name, ready to email."],
             ].map(([Icon, t, d]) => {
               const I = Icon as typeof Users;
               return (

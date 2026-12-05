@@ -7,13 +7,14 @@ import { buildInvoicePdf, downloadBlob } from "@/lib/invoice-pdf";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/invoices/")({
-  head: () => ({ meta: [{ title: "Invoices — Zentrix Invoices" }, { name: "description", content: "All your invoices." }] }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(invoicesQuery),
+  head: () => ({ meta: [{ title: "Invoices — Invoice Nest" }, { name: "description", content: "All your invoices." }] }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(invoicesQuery(context.company.company_id)),
   component: InvoicesPage,
 });
 
 function InvoicesPage() {
-  const { data: invoices } = useSuspenseQuery(invoicesQuery);
+  const { company } = Route.useRouteContext();
+  const { data: invoices } = useSuspenseQuery(invoicesQuery(company.company_id));
   const total = invoices.reduce((s, i) => s + invoiceTotal(i.items), 0);
   return (
     <div>
@@ -41,7 +42,7 @@ function InvoicesPage() {
                   <td className="p-3">{i.due_date ?? "—"}</td>
                   <td className="p-3 text-right font-mono">{formatMoney(invoiceTotal(i.items))}</td>
                   <td className="p-3 text-right">
-                    <Button size="icon" variant="ghost" aria-label={`Download ${i.number}`} onClick={() => downloadBlob(buildInvoicePdf({ ...i, client: i.clients }), `${i.number}.pdf`)}><Download /></Button>
+                    <Button size="icon" variant="ghost" aria-label={`Download ${i.number}`} onClick={() => downloadBlob(buildInvoicePdf({ ...i, client: i.clients, companyName: company.companies.name }), `${i.number}.pdf`)}><Download /></Button>
                   </td>
                 </tr>
               ))}

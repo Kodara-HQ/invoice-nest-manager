@@ -8,23 +8,31 @@ export type Invoice = {
   client_id: string | null; items: LineItem[]; clients: Client | null;
 };
 
-export const clientsQuery = queryOptions({
-  queryKey: ["clients"],
-  queryFn: async () => {
-    const { data, error } = await supabase.from("clients").select("id,name,email,phone,address").order("name");
-    if (error) throw error;
-    return data as Client[];
-  },
-});
+// Row security lets a user see every company they belong to, so each query also filters to the active one.
+export const clientsQuery = (companyId: string) =>
+  queryOptions({
+    queryKey: ["clients", companyId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("clients")
+        .select("id,name,email,phone,address")
+        .eq("company_id", companyId)
+        .order("name");
+      if (error) throw error;
+      return data as Client[];
+    },
+  });
 
-export const invoicesQuery = queryOptions({
-  queryKey: ["invoices"],
-  queryFn: async () => {
-    const { data, error } = await supabase
-      .from("invoices")
-      .select("id,number,issue_date,due_date,notes,client_id,items,clients(id,name,email,phone,address)")
-      .order("created_at", { ascending: false });
-    if (error) throw error;
-    return data as unknown as Invoice[];
-  },
-});
+export const invoicesQuery = (companyId: string) =>
+  queryOptions({
+    queryKey: ["invoices", companyId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("invoices")
+        .select("id,number,issue_date,due_date,notes,client_id,items,clients(id,name,email,phone,address)")
+        .eq("company_id", companyId)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data as unknown as Invoice[];
+    },
+  });

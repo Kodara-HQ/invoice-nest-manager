@@ -14,8 +14,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export const Route = createFileRoute("/_authenticated/invoices/$id")({
-  head: () => ({ meta: [{ title: "Invoice — Zentrix Invoices" }, { name: "description", content: "Edit invoice." }] }),
-  loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(invoicesQuery), context.queryClient.ensureQueryData(clientsQuery)]),
+  head: () => ({ meta: [{ title: "Invoice — Invoice Nest" }, { name: "description", content: "Edit invoice." }] }),
+  loader: ({ context }) => {
+    const companyId = context.company.company_id;
+    return Promise.all([context.queryClient.ensureQueryData(invoicesQuery(companyId)), context.queryClient.ensureQueryData(clientsQuery(companyId))]);
+  },
   component: InvoiceEditor,
 });
 
@@ -25,8 +28,10 @@ const plusDays = (d: number) => new Date(Date.now() + d * 864e5).toISOString().s
 function InvoiceEditor() {
   const { id } = Route.useParams();
   const isNew = id === "new";
-  const { data: invoices } = useSuspenseQuery(invoicesQuery);
-  const { data: clients } = useSuspenseQuery(clientsQuery);
+  const { company } = Route.useRouteContext();
+  const companyId = company.company_id;
+  const { data: invoices } = useSuspenseQuery(invoicesQuery(companyId));
+  const { data: clients } = useSuspenseQuery(clientsQuery(companyId));
   const existing = invoices.find((i) => i.id === id);
   const qc = useQueryClient();
   const navigate = useNavigate();
@@ -46,7 +51,7 @@ function InvoiceEditor() {
     mutationFn: async () => {
       const row = { ...form, client_id: form.client_id || null, due_date: form.due_date || null, notes: form.notes || null };
       if (isNew) {
-        const { data, error } = await supabase.from("invoices").insert(row).select("id").single();
+        const { data, error } = await supabase.from("invoices").insert({ ...row, company_id: companyId }).select("id").single();
         if (error) throw error;
         return data.id;
       }
@@ -55,7 +60,7 @@ function InvoiceEditor() {
       return id;
     },
     onSuccess: async (newId) => {
-      await qc.invalidateQueries({ queryKey: ["invoices"] });
+      await qc.invalidateQueries({ queryKey: ["invoices", companyId] });
       toast.success("Invoice saved");
       if (isNew) navigate({ to: "/invoices/$id", params: { id: newId }, replace: true });
     },
@@ -64,14 +69,14 @@ function InvoiceEditor() {
 
   const remove = useMutation({
     mutationFn: async () => { const { error } = await supabase.from("invoices").delete().eq("id", id); if (error) throw error; },
-    onSuccess: async () => { await qc.invalidateQueries({ queryKey: ["invoices"] }); navigate({ to: "/invoices" }); },
+    onSuccess: async () => { await qc.invalidateQueries({ queryKey: ["invoices", companyId] }); navigate({ to: "/invoices" }); },
     onError: (e) => toast.error(e.message),
   });
 
   if (!isNew && !existing) return <p>Invoice not found. <Link to="/invoices" className="underline">Back</Link></p>;
 
   const client = clients.find((c) => c.id === form.client_id) ?? null;
-  const download = () => downloadBlob(buildInvoicePdf({ ...form, client }), `${form.number}.pdf`);
+  const download = () => downloadBlob(buildInvoicePdf({ ...form, client, companyName: company.companies.name }), `${form.number}.pdf`);
 
   return (
     <div>

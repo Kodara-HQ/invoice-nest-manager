@@ -9,10 +9,9 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
-import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { isOwnerEmail, OWNER_ONLY_MESSAGE } from "@/lib/owner";
+import { APP_NAME } from "@/lib/app";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -85,10 +84,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Zentrix Invoices" },
-      { name: "description", content: "Invoicing for Zentrix Technologies." },
-      { property: "og:title", content: "Zentrix Invoices" },
-      { property: "og:description", content: "Invoicing for Zentrix Technologies." },
+      { title: APP_NAME },
+      { name: "description", content: "Invoicing for your company and team." },
+      { property: "og:title", content: APP_NAME },
+      { property: "og:description", content: "Invoicing for your company and team." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -130,16 +129,7 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      if (
-        session &&
-        (event === "INITIAL_SESSION" || event === "SIGNED_IN" || event === "USER_UPDATED") &&
-        !isOwnerEmail(session.user.email)
-      ) {
-        toast.error(OWNER_ONLY_MESSAGE);
-        setTimeout(() => { void supabase.auth.signOut(); }, 0);
-        return;
-      }
+    const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       router.invalidate();
       if (event !== "SIGNED_OUT") queryClient.invalidateQueries();

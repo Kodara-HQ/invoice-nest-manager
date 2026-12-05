@@ -1,7 +1,8 @@
 import { jsPDF } from "jspdf";
-import { BUSINESS_NAME, formatMoneyPdf, invoiceTotal, lineTotal, type LineItem } from "./invoice";
+import { formatMoneyPdf, invoiceTotal, lineTotal, type LineItem } from "./invoice";
 
 export type PdfInvoice = {
+  companyName: string;
   number: string;
   issue_date: string;
   due_date: string | null;
@@ -19,7 +20,7 @@ export function buildInvoicePdf(inv: PdfInvoice): Blob {
   doc.setTextColor(255, 255, 255);
   doc.setFont("times", "bold");
   doc.setFontSize(24);
-  doc.text(BUSINESS_NAME, M, 60);
+  doc.text(inv.companyName, M, 60);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(10);
   doc.setTextColor(240, 180, 70);
